@@ -137,4 +137,4 @@ def get_one(tag_str: str) -> TagOut:
   return tag
 ```
 
-This response model setup is useful where the data needs to be filtered to protect any sensitive data from leaving to client side.
+This response model setup is useful where the data needs to be filtered to protect any sensitive data from leaving to client side which could be a security threat.

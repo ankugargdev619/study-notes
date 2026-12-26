@@ -75,4 +75,66 @@ The above code accepts the who as a header parameter.
 ## HTTP Responses
 
 ### Status code
+```py
+from fastapi import FastAPI
 
+app = FastAPI()
+
+@app.get("/happy")
+def happy(status_code=200):
+  return ":)"
+```
+
+This returns the status code in the response and the default values is 200.
+
+### Headers
+```py
+from fastapi import FastAPI, Response
+
+app = FastAPI()
+
+@app.get("/header/{name}/{value}")
+def header(name : str, value: str, response: Response):
+  response.headers[name] = value
+  return "normal body"
+```
+
+This returns the normal body along with the values added in the header.
+
+### Response models
+```py
+## model/tag.py
+from datetime import datetime
+from pydantic import BaseClass
+
+class TagIn(BaseClass):
+  tag : str
+
+class Tag(BaseClass):
+  tag : str
+  created : datetime
+  secret : str
+
+class TagOut(BaseClass):
+  tag : str
+  created : datetime
+
+## web/tag.py
+import datetime
+from model.tag import TagIn, Tag, TagOut
+import service.tag as service
+
+@app.post('/')
+def create(tag_in: TagIn) -> TagIn:
+  tag: Tag = Tag(tag=tag_in.tag, created=datetime.utcnow(),
+  secret="shhhh")
+  service.create(tag)
+  return tag_in
+
+@app.get('/{tag_str}', response_model=TagOut)
+def get_one(tag_str: str) -> TagOut:
+  tag: Tag = service.get(tag_str)
+  return tag
+```
+
+This response model setup is useful where the data needs to be filtered to protect any sensitive data from leaving to client side.
